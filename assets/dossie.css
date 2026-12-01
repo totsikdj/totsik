@@ -166,3 +166,9 @@ body.conf .stamp{border-color:#A8321E;color:#A8321E}
 /* anexo: troca do set principal */
 .setcard.troca img{animation:trocaset .5s ease}
 @keyframes trocaset{from{opacity:.25;transform:scale(1.03)}to{opacity:1;transform:none}}
+
+/* anexo: todas as caixinhas do mesmo tamanho */
+.slist2{grid-auto-rows:1fr}
+.slist2 li{display:flex;min-width:0}
+.slist2 a{flex:1;min-width:0}
+.slist2 b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
