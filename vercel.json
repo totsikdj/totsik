@@ -44,6 +44,13 @@
       ]
     }
   ],
+  "rewrites": [
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "salaclub-seven.vercel.app" }],
+      "destination": "/sala-club"
+    }
+  ],
   "redirects": [
     {
       "source": "/sobre",
