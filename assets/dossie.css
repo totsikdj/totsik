@@ -162,3 +162,7 @@ body.conf .stamp{border-color:#A8321E;color:#A8321E}
 .lacre span{display:block;margin-top:10px;font-size:14px}
 .lacre small{display:block;margin-top:4px;font-size:12px;color:var(--sub)}
 @media (max-width:640px){.sigilo{position:static;transform:rotate(-3deg);display:inline-block;margin:14px 0 0;font-size:10.5px;letter-spacing:.1em;padding:5px 9px;max-width:100%}}
+
+/* anexo: troca do set principal */
+.setcard.troca img{animation:trocaset .5s ease}
+@keyframes trocaset{from{opacity:.25;transform:scale(1.03)}to{opacity:1;transform:none}}

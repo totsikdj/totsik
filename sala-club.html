@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#2A1709">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Jost:wght@300;400;500&display=swap">
-<link rel="stylesheet" href="assets/sala.css?v=31">
+<link rel="stylesheet" href="assets/sala.css?v=32">
 </head>
 <body class="sala">
 <svg class="pleats" viewBox="0 0 150 1000" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#5F3915" stroke-opacity=".22"><path d="M2 0 C 10 300 -4 600 6 1000" stroke-width="2.2" vector-effect="non-scaling-stroke"/><path d="M20 0 C 28 300 14 600 24 1000" stroke-width="1.2" vector-effect="non-scaling-stroke"/><path d="M36 0 C 44 300 30 600 40 1000" stroke-width="2.2" vector-effect="non-scaling-stroke"/><path d="M60 0 C 68 300 54 600 64 1000" stroke-width="1.2" vector-effect="non-scaling-stroke"/><path d="M82 0 C 90 300 76 600 86 1000" stroke-width="2.2" vector-effect="non-scaling-stroke"/><path d="M106 0 C 114 300 100 600 110 1000" stroke-width="1.2" vector-effect="non-scaling-stroke"/><path d="M130 0 C 138 300 124 600 134 1000" stroke-width="2.2" vector-effect="non-scaling-stroke"/><path d="M148 0 C 156 300 142 600 152 1000" stroke-width="1.2" vector-effect="non-scaling-stroke"/></g></svg>
@@ -167,7 +167,12 @@
     box.addEventListener('touchstart',function(e){ var an=tr.getAnimations?tr.getAnimations()[0]:null; if(!an||e.target.closest('.marr')) return; var c0=tr.children[0]; pxms=4500/((c0?c0.getBoundingClientRect().width:250)+24); tx=e.touches[0].clientX; tt0=+an.currentTime||0; an.pause(); },{passive:true});
     box.addEventListener('touchmove',function(e){ if(tx===null) return; var an=tr.getAnimations()[0]; if(!an) return; an.currentTime=(((tt0-(e.touches[0].clientX-tx)*pxms)%D)+D)%D; },{passive:true});
     function endDrag(){ if(tx===null) return; tx=null; var an=tr.getAnimations()[0]; if(an){ an.play(); } }
-    box.addEventListener('touchend',endDrag); box.addEventListener('touchcancel',endDrag); });
+    box.addEventListener('touchend',endDrag); box.addEventListener('touchcancel',endDrag);
+    // touchpad: deslizar dois dedos para os lados move o carrossel (a rolagem vertical segue normal)
+    box.addEventListener('wheel',function(e){ var dx=e.deltaX||(e.shiftKey?e.deltaY:0); if(!dx||Math.abs(dx)<Math.abs(e.deltaY)&&!e.shiftKey) return; var an=tr.getAnimations?tr.getAnimations()[0]:null; if(!an) return; e.preventDefault();
+      var c0=tr.children[0]; var k=4500/((c0?c0.getBoundingClientRect().width:250)+24); an.currentTime=((((+an.currentTime||0)+dx*k)%D)+D)%D; },{passive:false});
+    // só começa a girar quando a seção aparece na tela
+    if('IntersectionObserver' in window){ box.classList.add('espera'); new IntersectionObserver(function(es){ es.forEach(function(en){ box.classList.toggle('espera',!en.isIntersecting); }); },{threshold:.35}).observe(box); } });
 
   // #03: busca por artista; sem busca, os 5 sets mais recentes
   var sq=document.querySelector('.sbusca input'), rows=[].slice.call(document.querySelectorAll('.srow')), snone=document.querySelector('.snone'), slead=document.querySelector('.slead');

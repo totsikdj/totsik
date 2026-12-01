@@ -9,8 +9,8 @@
 <meta name="theme-color" content="#2A1709">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Jost:wght@300;400;500&family=Special+Elite&display=swap">
-<link rel="stylesheet" href="assets/sala.css?v=31">
-<link rel="stylesheet" href="assets/dossie.css?v=8">
+<link rel="stylesheet" href="assets/sala.css?v=32">
+<link rel="stylesheet" href="assets/dossie.css?v=9">
 </head>
 <body class="sala dossie">
 <header class="shead past"><div class="bar">
@@ -29,7 +29,7 @@
 
       <section class="paper p1 tw" aria-label="Ficha">
         <header class="phead">
-          <div class="org"><b>SALA CLUB</b><span>DOSSIÊ DO CONVIDADO</span><small>ficha nº 016</small></div>
+          <div class="org"><b>SALA CLUB</b><span>DOSSIÊ DO CONVIDADO</span><small>ficha nº 03</small></div>
           <div class="tape"><span class="clip" aria-hidden="true"></span><img src="assets/sala-logo-creme.png" alt="Sala Club"></div>
         </header>
         <p class="fileno">NÚMERO DO ARQUIVO: #SC2507-VF</p>
@@ -57,7 +57,7 @@
 
       <section class="paper p3" aria-label="O set no Sala Club">
         <div class="setgrid">
-          <a class="setcard" href="https://www.youtube.com/watch?v=Cal4TBzc_SQ" target="_blank" rel="noopener" aria-label="Assistir Sala Club convida Vicky Fonttana"><img src="https://i.ytimg.com/vi/Cal4TBzc_SQ/maxresdefault.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/Cal4TBzc_SQ/hqdefault.jpg'"><span class="when">21.07.2025</span><span class="play" aria-hidden="true"></span><span class="ttl">Vicky Fonttana</span></a>
+          <a class="setcard" href="https://www.youtube.com/watch?v=Cal4TBzc_SQ" target="_blank" rel="noopener" aria-label="Assistir Sala Club convida Vicky Fonttana"><img src="https://i.ytimg.com/vi/Cal4TBzc_SQ/maxresdefault.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/Cal4TBzc_SQ/hqdefault.jpg'"><span class="when">21.07.2025</span><span class="play" aria-hidden="true"></span></a>
           <div class="setinfo">
             <span class="tw">ANEXO · O SET NO SALA</span>
             <h3>Vicky Fonttana</h3>
@@ -80,6 +80,16 @@
   var navt=document.getElementById('navt');
   document.querySelectorAll('header nav a').forEach(function(x){ x.addEventListener('click',function(){ if(navt){ navt.checked=false; } }); });
   var hd=document.querySelector('header.shead'); function setHH(){ if(hd){ document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px'); } } setHH(); window.addEventListener('resize',setHH);
+  // anexo: clicar num set mais antigo troca ele de lugar com o set principal
+  var sd=document.getElementById('setsdata'), sl=document.querySelector('.slist2');
+  if(sd&&sl){ var S=JSON.parse(sd.textContent), cur=0, card=document.querySelector('.setcard'), info=document.querySelector('.setinfo');
+    var quando=function(s){ return s.estreia&&new Date(s.estreia+'T12:00:00')<=new Date()?s.estreia.split('-').reverse().join('.'):s.when; };
+    var principal=function(k){ var s=S[k]; card.href=s.href; card.setAttribute('aria-label','Assistir '+s.title); var im=card.querySelector('img'); im.onerror=s.fb?function(){ this.onerror=null; this.src=s.fb; }:null; im.src=s.big;
+      card.querySelector('.when').textContent=quando(s); info.querySelector('h3').textContent=s.h3; info.querySelector('p').textContent=s.style; var b=info.querySelector('.dlinks a'); b.href=s.href; b.innerHTML=s.btn; };
+    sl.addEventListener('click',function(e){ var li=e.target.closest('li[data-k]'); if(!li||e.metaKey||e.ctrlKey||e.shiftKey||e.button) return; e.preventDefault();
+      var k=+li.getAttribute('data-k'); li.setAttribute('data-k',cur); li.innerHTML=S[cur].row; cur=k; principal(k);
+      card.classList.remove('troca'); void card.offsetWidth; card.classList.add('troca');
+      var r=card.getBoundingClientRect(); if(r.top<0||r.bottom>innerHeight){ card.scrollIntoView({behavior:'smooth',block:'center'}); } }); }
   // antes da estreia mostra a data; depois, a data de publicação
   document.querySelectorAll('[data-estreia]').forEach(function(w){ var d=w.getAttribute('data-estreia'); if(d&&new Date(d+'T12:00:00')<=new Date()){ w.textContent=d.split('-').reverse().join('.'); } });
 })();
