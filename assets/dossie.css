@@ -176,3 +176,6 @@ body.conf .stamp{border-color:#A8321E;color:#A8321E}
 /* anexo: sets adicionais só com capa e título (os botões ficam no destaque) */
 .slist2 a{grid-template-columns:104px 1fr;cursor:pointer}
 @media (max-width:640px){.slist2 a{grid-template-columns:84px 1fr}}
+
+/* dossiê confidencial: impressões e marcas em branco, mas com o espaço do papel */
+body.conf .prints:empty,body.conf .marks:empty{min-height:150px}
