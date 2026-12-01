@@ -149,3 +149,16 @@ body.dossie footer .fh{color:rgba(238,229,224,.6)}
   .pol{max-width:none;padding:6px 6px 24px}
   .pol figcaption{font-size:10px;bottom:6px}
 }
+
+/* dossiê confidencial (Petrone) */
+.rd{background:var(--cafe);color:transparent;border-radius:1px;padding:0 2px;user-select:none;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.fields .rd{display:inline-block;min-width:7em;line-height:1.15}
+.sigilo{position:absolute;top:clamp(86px,9vw,104px);left:50%;transform:translateX(-50%) rotate(-4deg);margin:0;border:3px solid #A8321E;color:#A8321E;padding:6px 14px;font:400 clamp(12px,1.2vw,15px)/1 "Special Elite",monospace;letter-spacing:.2em;text-transform:uppercase;opacity:.85;white-space:nowrap;pointer-events:none}
+body.conf .stamp{border-color:#A8321E;color:#A8321E}
+.rel-aviso{font-weight:400;letter-spacing:.06em;text-transform:uppercase;color:#A8321E}
+.lacre{position:relative;border:2px dashed rgba(42,23,9,.45);padding:34px 18px 30px;text-align:center;background:rgba(42,23,9,.03);transform:rotate(-1.5deg)}
+.lacre::before{content:"";position:absolute;top:-11px;left:50%;width:96px;height:22px;transform:translateX(-50%) rotate(3deg);background:rgba(168,50,30,.55)}
+.lacre b{display:block;font:400 clamp(17px,1.6vw,21px)/1.2 "Special Elite",monospace;letter-spacing:.14em;text-transform:uppercase;color:#A8321E}
+.lacre span{display:block;margin-top:10px;font-size:14px}
+.lacre small{display:block;margin-top:4px;font-size:12px;color:var(--sub)}
+@media (max-width:640px){.sigilo{position:static;transform:rotate(-3deg);display:inline-block;margin:14px 0 0;font-size:10.5px;letter-spacing:.1em;padding:5px 9px;max-width:100%}}
