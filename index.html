@@ -19,7 +19,7 @@
 <meta name="twitter:title" content="Totsik — DJ · São Paulo">
 <meta name="twitter:description" content="Totsik (Ayrton Siqueira): DJ de Afro House, Organic House, Indie Dance e Brasilidades em São Paulo.">
 <meta name="twitter:image" content="https://totsik-seven.vercel.app/assets/og-image.jpg">
-<link rel="stylesheet" href="assets/style.css?v=home50">
+<link rel="stylesheet" href="assets/style.css?v=home51">
 <script src="assets/rails.js?v=334a7b03" defer></script>
 </head>
 <body>
@@ -225,12 +225,12 @@
     // ele fica escondido e a barra usa botão e título próprios
     var mpt=mp.querySelector('.mpt'), vrt=mp.querySelector('.vrt');
     // carrossel vertical: PC alterna "Rádio Totsik" ↔ nome do set; celular alterna onda ↔ "Rádio Totsik"
-    // no PC a caixa acompanha a largura do texto visível, para o play ficar colado
+    // no PC a caixa tem a largura do maior texto (o play não se mexe) e o menor fica centralizado
     var mpl=mp.querySelector('.mpl'), vrl=mpl&&mpl.querySelector('.vrl');
     var txtW=function(el){ var r=document.createRange(); r.selectNodeContents(el); return Math.ceil(r.getBoundingClientRect().width)+2; };
-    var fit=function(){ if(!mpl||!mpl.offsetParent) return; mpl.style.width=txtW(mp.classList.contains('alt')?vrt:vrl)+'px'; };
+    var fit=function(){ if(!mpl||!mpl.offsetParent) return; mpl.style.width=Math.max(txtW(vrt),txtW(vrl))+'px'; };
     var setT=function(t){ mpt.textContent=t; if(vrt){ vrt.textContent=t; } fit(); };
-    setInterval(function(){ if(!document.hidden){ mp.classList.toggle('alt'); fit(); } },4000);
+    setInterval(function(){ if(!document.hidden){ mp.classList.toggle('alt'); } },4000);
     window.addEventListener('resize',fit); fit();
     // onda do set com o andamento (celular); tocar na onda abre o set no SoundCloud
     var mpc=mp.querySelector('.mpc'), mpwl=mp.querySelector('.mpwl'), wave=null, waveUrl='', prog=0;

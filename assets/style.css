@@ -816,7 +816,7 @@ footer .fic[aria-label="WhatsApp"] svg,body.atend footer .fic[aria-label="WhatsA
 .vri{display:flex;flex-direction:column;transition:transform .6s cubic-bezier(.6,0,.2,1)}
 .vri>*{flex:none;display:block;height:var(--vh,16px);line-height:var(--vh,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mplayer.alt .vri{transform:translateY(calc(-1 * var(--vh,16px)))}
-.mpl.vr{--vh:16px;margin-right:-4px;width:auto;max-width:min(300px,28vw);transition:width .6s cubic-bezier(.6,0,.2,1)}
+.mpl.vr{--vh:16px;margin-right:-4px;text-align:center;width:auto;max-width:min(300px,28vw);transition:width .6s cubic-bezier(.6,0,.2,1)}
 .mpl .vrt{font-family:Inter,system-ui,sans-serif;font-weight:400;font-size:12.5px;letter-spacing:.02em;text-transform:none;color:var(--ink)}
 .vrw{--vh:18px;width:100%}
 .vrw .vrl{font-family:Archivo;font-weight:700;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ac)}
