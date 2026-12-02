@@ -345,5 +345,6 @@ body.hasmp .mplayer{transform:none}
   .route li{flex:none;width:28px;height:28px;padding:0;margin:0 -9.5px}
   .route li::before{top:-5px;left:9.5px}
   .route li .lbl,.route b,.route small{display:none}
-  .route::after{top:-1px;left:100%;width:36px;height:1px;background:repeating-linear-gradient(90deg,var(--fio) 0 3px,transparent 3px 7px);-webkit-mask-image:linear-gradient(90deg,#000,transparent);mask-image:linear-gradient(90deg,#000,transparent)}
+  .route{margin-right:calc(clamp(44px,8vw,128px) + 44px - var(--pad))}
+  .route::after{top:-1px;left:100%;width:32px;height:1px;background:repeating-linear-gradient(90deg,var(--fio) 0 3px,transparent 3px 7px);-webkit-mask-image:linear-gradient(90deg,#000,transparent);mask-image:linear-gradient(90deg,#000,transparent)}
 }
