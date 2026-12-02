@@ -811,6 +811,17 @@ footer .fic[aria-label="WhatsApp"] svg,body.atend footer .fic[aria-label="WhatsA
   .mpwl{display:block;height:18px}
   .mpc{display:block;width:100%;height:18px}
 }
+/* carrossel vertical do player: PC alterna "Rádio Totsik" ↔ nome do set; celular alterna onda ↔ "Rádio Totsik" */
+.vr{display:block;overflow:hidden;height:var(--vh,16px)}
+.vri{display:flex;flex-direction:column;transition:transform .6s cubic-bezier(.6,0,.2,1)}
+.vri>*{flex:none;display:block;height:var(--vh,16px);line-height:var(--vh,16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mplayer.alt .vri{transform:translateY(calc(-1 * var(--vh,16px)))}
+.mpl.vr{--vh:16px;width:clamp(120px,24vw,300px)}
+.mpl .vrt{font-family:Inter,system-ui,sans-serif;font-weight:400;font-size:12.5px;letter-spacing:.02em;text-transform:none;color:var(--ink)}
+.vrw{--vh:18px;width:100%}
+.vrw .vrl{font-family:Archivo;font-weight:700;font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--ac)}
+@media (max-width:759px){.mpl{display:none}}
+@media (prefers-reduced-motion:reduce){.vri{transition:none}}
 @media (max-width:759px){body.hasmp .vhero{min-height:clamp(480px,calc(100svh - var(--hh,72px) - 52px),860px)}}
 
 /* spotify: dica de ouvir no aleatório, entre a linha do título e as playlists */
