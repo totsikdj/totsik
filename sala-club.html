@@ -65,7 +65,7 @@
 <section id="conquistas">
   <div class="wrap">
     <div class="shd"><div><span class="lbl stit">#02 · Conquistas</span></div></div>
-    <ul class="stats"><li class="stat"><b data-stat="views" data-min="500000">+500 mil</b><span>visualizações*</span></li><li class="stat"><b data-stat="followers" data-min="2500">+2,5 mil</b><span>seguidores*</span></li><li class="stat"><b>28</b><span>sets publicados</span></li><li class="stat"><b>24</b><span>artistas</span></li><li class="stat"><b>13</b><span>edições</span></li><li class="stat"><b>7</b><span>salas diferentes</span></li></ul>
+    <ul class="stats"><li class="stat"><b>+500 mil</b><span>visualizações*</span></li><li class="stat"><b>+2,5 mil</b><span>seguidores*</span></li><li class="stat"><b>28</b><span>sets publicados</span></li><li class="stat"><b>24</b><span>artistas</span></li><li class="stat"><b>13</b><span>edições</span></li><li class="stat"><b>7</b><span>salas diferentes</span></li></ul>
     <p class="snote">*somando YouTube, Instagram e TikTok</p>
   </div>
 </section>
@@ -129,9 +129,6 @@
 <script>
 (function(){
   var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // conquistas: números reais (somados uma vez por dia em /api/stats); se falhar ou vier menor, fica o piso do HTML
-  function fmt(n){ if(n>=1e6){ return '+'+(Math.floor(n/1e5)/10).toString().replace('.',',')+' mi'; } if(n>=1e5){ return '+'+Math.floor(n/1e4)*10+' mil'; } if(n>=1e4){ return '+'+Math.floor(n/1e3)+' mil'; } if(n>=1e3){ return '+'+(Math.floor(n/100)/10).toString().replace('.',',')+' mil'; } return String(n); }
-  fetch('/api/stats').then(function(r){ return r.ok?r.json():null; }).then(function(d){ if(!d){ return; } document.querySelectorAll('[data-stat]').forEach(function(b){ var n=d[b.getAttribute('data-stat')]; if(n>+b.getAttribute('data-min')){ b.textContent=fmt(n); } }); }).catch(function(){});
   // datas que já passaram somem; sem datas, aparece o aviso
   var t=new Date(), left=0; t.setHours(0,0,0,0);
   document.querySelectorAll('.gig').forEach(function(g){ if(new Date(g.getAttribute('data-date')+'T00:00:00')<t){ g.remove(); } else { left++; } });
