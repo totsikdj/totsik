@@ -881,3 +881,12 @@ footer .fic[aria-label="WhatsApp"] svg,body.atend footer .fic[aria-label="WhatsA
 
 /* menu do celular: "Sala Club" leva à seção #03 da home, no lugar do link para a página */
 @media (max-width:759px){.dnav{display:none}}
+/* player: onda clicável (avança/volta) e botão SoundCloud com logo e nome — no PC o player do próprio SoundCloud já faz os dois */
+.mpwl{cursor:pointer}
+.mpsc{display:none}
+@media (max-width:759px){
+  .mpsc{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--ink);text-decoration:none;font-family:Archivo;font-weight:700;font-size:7.5px;letter-spacing:.08em;text-transform:uppercase}
+  .mpsc svg{width:18px;height:18px;fill:currentColor}
+  .mplayer{gap:10px}
+}
+@media (max-width:359px){.mpsc span{display:none}}

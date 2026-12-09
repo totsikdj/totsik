@@ -375,3 +375,11 @@ body.hasmp .mplayer{transform:none}
   .vrw .vrl{display:block;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--terra2)}
 }
 @media (prefers-reduced-motion:reduce){.vri,.mpl.vr{transition:none}}
+
+/* ---------- rádio: onda clicável (avança/volta) e botão SoundCloud com logo e nome ---------- */
+.mpwl{cursor:pointer}
+.mpsc{flex:none;display:flex;align-items:center;gap:7px;color:var(--creme);text-decoration:none;font-size:11px;letter-spacing:.22em;text-transform:uppercase;opacity:.85;transition:.2s}
+.mpsc svg{width:20px;height:20px;fill:currentColor}
+@media (hover:hover){.mpsc:hover{opacity:1;color:var(--terra2)}}
+@media (max-width:899px){.mpsc{flex-direction:column;gap:1px;font-size:7.5px;letter-spacing:.1em}.mpsc svg{width:18px;height:18px}}
+@media (max-width:359px){.mpsc span{display:none}}
