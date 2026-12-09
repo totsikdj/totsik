@@ -98,7 +98,7 @@
   // rádio: continua o set que vinha tocando nas outras páginas; se não houver, começa pelo set do artista
   var mp=document.getElementById('mplayer');
   if(mp){
-    var KEY='salaRadio', saved=null; try{ saved=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(_){} if(saved&&(!saved.u||Date.now()-saved.ts>6*36e5)){ saved=null; }
+    var KEY='salaRadio', saved=null; try{ saved=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(_){} if(saved&&(!saved.u||Date.now()-saved.ts>6*36e5||saved.u.indexOf('/totsik/sala-club-')<0)){ saved=null; } // só continua sets do Sala
     var PL='https://soundcloud.com/totsik/sets/sala-club', ART=mp.getAttribute('data-first'), FIRST=saved?saved.u:ART, inPL=!FIRST, pend=true, resumeT=saved?saved.t:0, curU='', curT=0, lastSave=0, auto=false, mf=mp.querySelector('iframe'), wg=null, mpReady=false, mpOn=false, userPaused=false, closed=false, count=0, lastIx=-1;
     if(saved&&saved.p===false){ userPaused=true; }
     var mpt=mp.querySelector('.mpt'), mpc=mp.querySelector('.mpc'), mpwl=mp.querySelector('.mpwl'), wave=null, waveUrl='', prog=0;

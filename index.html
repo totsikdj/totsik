@@ -212,11 +212,11 @@
   // menu do celular fecha ao escolher uma seção
   var navt=document.getElementById('navt');
   document.querySelectorAll('header nav a').forEach(function(a){ a.addEventListener('click',function(){ if(navt){ navt.checked=false; } }); });
-  // mini-player: continua o set que vinha tocando nas outras páginas; se não houver, um set aleatório do Totsik.
-  // O botão de outro set toca um set aleatório do Sala Club.
+  // mini-player: continua o set do Totsik que vinha tocando; se não houver, um set aleatório do Totsik.
+  // Só toca sets do próprio Totsik (lista radio); o botão de outro set sorteia outro deles.
   var radio=["sala-club-totsik-7","sala-club-totsik-6","sala-club-lovat-x-totsik","sala-club-totsik-5","sala-club-totsik-4-feat-melon-blush","sala-club-totsik-3","sala-club-totsik-2","sala-club-totsik-1","2025-keinemusik-recap","snst-dj-contest-totsik","dedge-contest","totcast-10","special-cut-v","special-cut-iv","totcast-9","totcast-8","totcast-br","special-cut-iii","african-stories","totcast-proximo","special-cut-ii","special-cut-i","african-sides","totcast-6","african-souls","totcast-5","stuxnet-live","african-dreams","totcast-4","totcast-3","totcast-2","african-beats","totcast-1","african-waves"], mp=document.getElementById('mplayer');
   if(mp){
-    var KEY='salaRadio', saved=null; try{ saved=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(_){} if(saved&&(!saved.u||Date.now()-saved.ts>6*36e5)){ saved=null; }
+    var KEY='salaRadio', saved=null; try{ saved=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(_){} if(saved&&(!saved.u||Date.now()-saved.ts>6*36e5||radio.indexOf(saved.u.split('?')[0].replace(/\/$/,'').split('/').pop())<0)){ saved=null; } // só continua sets do Totsik
     var mf=mp.querySelector('iframe'), last=-1, wg=null, mpReady=false, mpOn=false, userPaused=false, closed=false, PL='https://soundcloud.com/totsik/sets/sala-club', resumeT=saved?saved.t:0, curU='', curT=0, lastSave=0, auto=false;
     if(saved&&saved.p===false){ userPaused=true; }
     var url=function(){ var n; do{n=Math.floor(Math.random()*radio.length);}while(n===last&&radio.length>1); last=n; return 'https://soundcloud.com/totsik/'+radio[n]; };
@@ -271,8 +271,8 @@
     document.body.classList.add('hasmp');
     var sa=document.createElement('script'); sa.src='https://w.soundcloud.com/player/api.js'; sa.onload=bind; document.head.appendChild(sa);
     mp.querySelector('.mps').addEventListener('click',function(){ if(!(wg&&mpReady)) return; resumeT=0; auto=true; userPaused=false; mpOn=false; mp.classList.remove('on'); setT('Carregando set…'); prog=0; waveUrl=''; wave=null; draw();
-      wg.load(PL,{auto_play:true,color:'#ff5a2e',inverse:true,show_user:true,show_comments:false,show_reposts:false,show_teaser:false,hide_related:true,visual:false,callback:function(){ wg.getSounds(function(l){ l=l||[]; var n=0, g=0; if(l.length>1){ do{ n=Math.floor(Math.random()*l.length); g++; }while(g<60&&l[n]&&l[n].permalink_url&&nu(l[n].permalink_url)===nu(curU)); }
-        wg.skip(n); setTimeout(function(){ title(); userPaused=false; wg.play(); setTimeout(function(){ auto=false; },2500); },900); }); }}); });
+      last=radio.indexOf(nu(curU).split('/').pop()); // nunca sorteia o que já está tocando
+      wg.load(url(),{auto_play:true,color:'#ff5a2e',inverse:true,show_user:true,show_comments:false,show_reposts:false,show_teaser:false,hide_related:true,visual:false,callback:function(){ title(); userPaused=false; wg.play(); setTimeout(function(){ auto=false; },2500); }}); });
     mp.querySelector('.mpx').addEventListener('click',function(){ closed=true; try{ localStorage.removeItem(KEY); }catch(_){} mf.src='about:blank'; mp.remove(); document.body.classList.remove('hasmp'); });
   }
   // carrossel de fotos: ordem escolhida pelo Totsik, girando sozinho como o letreiro
