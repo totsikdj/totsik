@@ -94,10 +94,12 @@
       var k=+li.getAttribute('data-k'); li.setAttribute('data-k',cur); li.innerHTML=S[cur].row; cur=k; principal(k);
       card.classList.remove('troca'); void card.offsetWidth; card.classList.add('troca');
       var r=card.getBoundingClientRect(); if(r.top<0||r.bottom>innerHeight){ card.scrollIntoView({behavior:'smooth',block:'center'}); } }); }
-  // rádio: começa pelo set do próprio artista; o botão de outro set passa para a playlist do Sala Club
+  // rádio: continua o set que vinha tocando nas outras páginas; se não houver, começa pelo set do artista
   var mp=document.getElementById('mplayer');
   if(mp){
-    var PL='https://soundcloud.com/totsik/sets/sala-club', FIRST=mp.getAttribute('data-first'), inPL=!FIRST, pend=true, mf=mp.querySelector('iframe'), wg=null, mpReady=false, mpOn=false, userPaused=false, closed=false, count=0, lastIx=-1;
+    var KEY='salaRadio', saved=null; try{ saved=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(_){} if(saved&&(!saved.u||Date.now()-saved.ts>6*36e5)){ saved=null; }
+    var PL='https://soundcloud.com/totsik/sets/sala-club', ART=mp.getAttribute('data-first'), FIRST=saved?saved.u:ART, inPL=!FIRST, pend=true, resumeT=saved?saved.t:0, curU='', curT=0, lastSave=0, auto=false, mf=mp.querySelector('iframe'), wg=null, mpReady=false, mpOn=false, userPaused=false, closed=false, count=0, lastIx=-1;
+    if(saved&&saved.p===false){ userPaused=true; }
     var mpt=mp.querySelector('.mpt'), mpc=mp.querySelector('.mpc'), mpwl=mp.querySelector('.mpwl'), wave=null, waveUrl='', prog=0;
     // carrossel vertical: PC alterna "Rádio Sala Club" ↔ nome do set; celular alterna onda ↔ "Rádio Sala Club"
     // no PC a caixa tem a largura do maior texto (o play não se mexe) e o menor fica centralizado
@@ -121,29 +123,36 @@
     if(mpwl){ mpwl.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); if(!wg||!mpc) return;
       var r=mpc.getBoundingClientRect(), p=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
       wg.getDuration(function(d){ if(!d) return; wg.seekTo(Math.floor(p*d)); prog=p; draw(); wg.isPaused(function(z){ if(z){ userPaused=false; wg.play(); } }); }); }); }
-    var title=function(){ if(wg){ wg.getCurrentSound(function(snd){ if(!snd) return; if(snd.title){ setT(snd.title.replace(/^Sala Club\s*[|\-–]\s*/i,'')); } if(snd.permalink_url){ if(mpwl){ mpwl.href=snd.permalink_url; } if(mpsc){ mpsc.href=snd.permalink_url; } } loadWave(snd.waveform_url); }); } };
-    var rnd=function(){ var n; if(count<2) return 0; do{ n=Math.floor(Math.random()*count); }while(n===lastIx); return n; };
-    var pick=function(){ var n=rnd(); lastIx=n; if(wg&&mpReady){ wg.skip(n); setTimeout(title,900); } };
-    var reset=function(){ userPaused=false; mpOn=false; mp.classList.remove('on'); setT('Carregando set…'); prog=0; waveUrl=''; wave=null; draw(); };
+    var title=function(){ if(wg){ wg.getCurrentSound(function(snd){ if(!snd) return; if(snd.title){ setT(snd.title.replace(/^Sala Club\s*[|\-–]\s*/i,'')); } if(snd.permalink_url){ curU=snd.permalink_url; if(mpwl){ mpwl.href=snd.permalink_url; } if(mpsc){ mpsc.href=snd.permalink_url; } } loadWave(snd.waveform_url); }); } };
+    var sounds=[], rnd=function(){ var n, g=0; if(count<2) return 0; do{ n=Math.floor(Math.random()*count); g++; }while(g<60&&(n===lastIx||(sounds[n]&&sounds[n].permalink_url&&nu(sounds[n].permalink_url)===nu(curU)))); return n; };
+    var pick=function(){ var n=rnd(); lastIx=n; if(wg&&mpReady){ wg.skip(n); setTimeout(function(){ title(); if(auto||!userPaused){ userPaused=false; wg.play(); } setTimeout(function(){ auto=false; },2000); },900); } };
+    var reset=function(){ resumeT=0; auto=true; userPaused=false; mpOn=false; mp.classList.remove('on'); setT('Carregando set…'); prog=0; waveUrl=''; wave=null; draw(); };
     // depois de carregar (o set do artista ou a playlist), começa a tocar
     var pronto=function(){ if(!pend) return; pend=false; mpReady=true;
-      if(inPL){ wg.getSounds(function(s){ count=(s&&s.length)||0; pick(); title(); wg.play(); }); } else { title(); wg.play(); } };
+      if(inPL){ wg.getSounds(function(s){ sounds=s||[]; count=sounds.length; pick(); title(); if(auto||!userPaused){ userPaused=false; wg.play(); setTimeout(function(){ auto=false; },2500); } }); } else { title(); if(auto||!userPaused){ userPaused=false; wg.play(); setTimeout(function(){ auto=false; },2500); } } };
     var paraPlaylist=function(){ inPL=true; pend=true; reset(); wg.load(PL,{auto_play:true,color:'#A4532F',show_user:true,show_comments:false,show_reposts:false,show_teaser:false,hide_related:true,visual:false,callback:pronto}); };
+    // guarda set e posição para a próxima página continuar de onde parou
+    var nu=function(u){ return (u||'').split('?')[0].replace(/\/$/,'').toLowerCase(); };
+    var save=function(force){ if(!curU||closed) return; var now=Date.now(); if(!force&&now-lastSave<3000) return; lastSave=now; try{ localStorage.setItem(KEY,JSON.stringify({u:curU,t:curT,ts:now,p:!userPaused})); }catch(_){} };
+    window.addEventListener('pagehide',function(){ save(true); });
     var tryPlay=function(e){ if(e&&e.target&&e.target.closest&&e.target.closest('.mplayer')) return; if(closed||userPaused||mpOn) return; if(wg&&mpReady){ wg.play(); } };
     window.addEventListener('resize',draw); draw();
     var bind=function(){ if(!(window.SC&&SC.Widget)) return; wg=SC.Widget(mf);
       wg.bind(SC.Widget.Events.READY,pronto);
-      wg.bind(SC.Widget.Events.PLAY,function(){ mpOn=true; userPaused=false; mp.classList.add('on'); title(); });
-      wg.bind(SC.Widget.Events.PAUSE,function(){ mp.classList.remove('on'); if(mpOn){ userPaused=true; } });
+      wg.bind(SC.Widget.Events.PLAY,function(){ mpOn=true; userPaused=false; mp.classList.add('on'); title(); if(resumeT){ var t0=resumeT; resumeT=0; wg.seekTo(t0); } });
+      wg.bind(SC.Widget.Events.PAUSE,function(){ mp.classList.remove('on'); if(mpOn&&!auto){ userPaused=true; save(true); } });
       wg.bind(SC.Widget.Events.FINISH,function(){ mp.classList.remove('on'); prog=0; if(inPL){ pick(); } else { paraPlaylist(); } });
-      wg.bind(SC.Widget.Events.PLAY_PROGRESS,function(e){ var p=e&&e.relativePosition; if(typeof p==='number'&&Math.abs(p-prog)>0.001){ prog=p; draw(); } }); };
+      wg.bind(SC.Widget.Events.PLAY_PROGRESS,function(e){ if(e&&typeof e.currentPosition==='number'){ curT=e.currentPosition; save(); } var p=e&&e.relativePosition; if(typeof p==='number'&&Math.abs(p-prog)>0.001){ prog=p; draw(); } }); };
     mp.querySelector('.mpp').addEventListener('click',function(){ if(!wg) return; wg.isPaused(function(p){ if(p){ userPaused=false; wg.play(); } else { wg.pause(); } }); });
     ['pointerdown','pointerup','click','keydown','touchend'].forEach(function(ev){ document.addEventListener(ev,tryPlay,{passive:true,capture:true}); });
-    mf.src='https://w.soundcloud.com/player/?url='+encodeURIComponent(FIRST||PL)+opts;
+    mf.src='https://w.soundcloud.com/player/?url='+encodeURIComponent(FIRST||PL)+(userPaused?opts.replace('auto_play=true','auto_play=false'):opts);
     document.body.classList.add('hasmp');
     var sa=document.createElement('script'); sa.src='https://w.soundcloud.com/player/api.js'; sa.onload=bind; document.head.appendChild(sa);
-    mp.querySelector('.mps').addEventListener('click',function(){ if(!wg||!mpReady) return; if(inPL){ reset(); pick(); wg.play(); } else { paraPlaylist(); } });
-    mp.querySelector('.mpx').addEventListener('click',function(){ closed=true; mf.src='about:blank'; mp.remove(); document.body.classList.remove('hasmp'); });
+    // ↻: no dossiê toca o set do artista; se já estiver nele, um set aleatório do Sala
+    mp.querySelector('.mps').addEventListener('click',function(){ if(!wg||!mpReady) return;
+      if(ART&&nu(curU)!==nu(ART)){ inPL=false; pend=true; reset(); wg.load(ART,{auto_play:true,color:'#A4532F',show_user:true,show_comments:false,show_reposts:false,show_teaser:false,hide_related:true,visual:false,callback:pronto}); }
+      else if(inPL){ reset(); pick(); wg.play(); } else { paraPlaylist(); } });
+    mp.querySelector('.mpx').addEventListener('click',function(){ closed=true; try{ localStorage.removeItem(KEY); }catch(_){} mf.src='about:blank'; mp.remove(); document.body.classList.remove('hasmp'); });
   }
   // antes da estreia mostra a data; depois, a data de publicação
   document.querySelectorAll('[data-estreia]').forEach(function(w){ var d=w.getAttribute('data-estreia'); if(d&&new Date(d+'T12:00:00')<=new Date()){ w.textContent=d.split('-').reverse().join('.'); } });

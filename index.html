@@ -212,14 +212,21 @@
   // menu do celular fecha ao escolher uma seção
   var navt=document.getElementById('navt');
   document.querySelectorAll('header nav a').forEach(function(a){ a.addEventListener('click',function(){ if(navt){ navt.checked=false; } }); });
-  // mini-player: set aleatório do SoundCloud
+  // mini-player: continua o set que vinha tocando nas outras páginas; se não houver, um set aleatório do Totsik.
+  // O botão de outro set toca um set aleatório do Sala Club.
   var radio=["sala-club-totsik-7","sala-club-totsik-6","sala-club-lovat-x-totsik","sala-club-totsik-5","sala-club-totsik-4-feat-melon-blush","sala-club-totsik-3","sala-club-totsik-2","sala-club-totsik-1","2025-keinemusik-recap","snst-dj-contest-totsik","dedge-contest","totcast-10","special-cut-v","special-cut-iv","totcast-9","totcast-8","totcast-br","special-cut-iii","african-stories","totcast-proximo","special-cut-ii","special-cut-i","african-sides","totcast-6","african-souls","totcast-5","stuxnet-live","african-dreams","totcast-4","totcast-3","totcast-2","african-beats","totcast-1","african-waves"], mp=document.getElementById('mplayer');
   if(mp){
-    var mf=mp.querySelector('iframe'), last=-1, wg=null, mpReady=false, mpOn=false, userPaused=false, closed=false;
+    var KEY='salaRadio', saved=null; try{ saved=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(_){} if(saved&&(!saved.u||Date.now()-saved.ts>6*36e5)){ saved=null; }
+    var mf=mp.querySelector('iframe'), last=-1, wg=null, mpReady=false, mpOn=false, userPaused=false, closed=false, PL='https://soundcloud.com/totsik/sets/sala-club', resumeT=saved?saved.t:0, curU='', curT=0, lastSave=0, auto=false;
+    if(saved&&saved.p===false){ userPaused=true; }
     var url=function(){ var n; do{n=Math.floor(Math.random()*radio.length);}while(n===last&&radio.length>1); last=n; return 'https://soundcloud.com/totsik/'+radio[n]; };
     var opts='&color=%23ff5a2e&inverse=true&auto_play=true&show_user=true&show_comments=false&show_reposts=false&show_teaser=false&hide_related=true&visual=false';
     // o set tenta começar sozinho. Se o navegador bloquear som automático,
     // tenta de novo a cada clique, toque ou tecla até conseguir tocar.
+    // guarda set e posição para a próxima página continuar de onde parou
+    var nu=function(u){ return (u||'').split('?')[0].replace(/\/$/,'').toLowerCase(); };
+    var save=function(force){ if(!curU||closed) return; var now=Date.now(); if(!force&&now-lastSave<3000) return; lastSave=now; try{ localStorage.setItem(KEY,JSON.stringify({u:curU,t:curT,ts:now,p:!userPaused})); }catch(_){} };
+    window.addEventListener('pagehide',function(){ save(true); });
     var tryPlay=function(){ if(closed||userPaused||mpOn) return; if(wg&&mpReady){ wg.play(); } };
     // no celular o SoundCloud mostra o player dele de celular, que não cabe na barra:
     // ele fica escondido e a barra usa botão e título próprios
@@ -249,24 +256,24 @@
     if(mpwl){ mpwl.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); if(!wg||!mpc) return;
       var r=mpc.getBoundingClientRect(), p=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
       wg.getDuration(function(d){ if(!d) return; wg.seekTo(Math.floor(p*d)); prog=p; draw(); wg.isPaused(function(z){ if(z){ userPaused=false; wg.play(); } }); }); }); }
-    var title=function(){ if(wg){ wg.getCurrentSound(function(snd){ if(!snd) return; if(snd.title){ setT(snd.title); } if(snd.permalink_url){ if(mpwl){ mpwl.href=snd.permalink_url; } if(mpsc){ mpsc.href=snd.permalink_url; } } loadWave(snd.waveform_url); }); } };
+    var title=function(){ if(wg){ wg.getCurrentSound(function(snd){ if(!snd) return; if(snd.title){ setT(snd.title); } if(snd.permalink_url){ curU=snd.permalink_url; if(mpwl){ mpwl.href=snd.permalink_url; } if(mpsc){ mpsc.href=snd.permalink_url; } } loadWave(snd.waveform_url); }); } };
     window.addEventListener('resize',draw); draw();
     var bind=function(){ if(!(window.SC&&SC.Widget)) return; wg=SC.Widget(mf);
-      wg.bind(SC.Widget.Events.READY,function(){ mpReady=true; title(); wg.play(); });
-      wg.bind(SC.Widget.Events.PLAY,function(){ mpOn=true; userPaused=false; mp.classList.add('on'); title(); });
-      wg.bind(SC.Widget.Events.PAUSE,function(){ mp.classList.remove('on'); if(mpOn){ userPaused=true; } });
+      wg.bind(SC.Widget.Events.READY,function(){ mpReady=true; title(); if(!userPaused){ wg.play(); } });
+      wg.bind(SC.Widget.Events.PLAY,function(){ mpOn=true; userPaused=false; mp.classList.add('on'); title(); if(resumeT){ var t0=resumeT; resumeT=0; wg.seekTo(t0); } });
+      wg.bind(SC.Widget.Events.PAUSE,function(){ mp.classList.remove('on'); if(mpOn&&!auto){ userPaused=true; save(true); } });
       wg.bind(SC.Widget.Events.FINISH,function(){ mp.classList.remove('on'); });
-      wg.bind(SC.Widget.Events.PLAY_PROGRESS,function(e){ var p=e&&e.relativePosition; if(typeof p==='number'&&Math.abs(p-prog)>0.001){ prog=p; draw(); } }); };
+      wg.bind(SC.Widget.Events.PLAY_PROGRESS,function(e){ if(e&&typeof e.currentPosition==='number'){ curT=e.currentPosition; save(); } var p=e&&e.relativePosition; if(typeof p==='number'&&Math.abs(p-prog)>0.001){ prog=p; draw(); } }); };
     mp.querySelector('.mpp').addEventListener('click',function(){ if(!wg) return;
       wg.isPaused(function(p){ if(p){ userPaused=false; wg.play(); } else { wg.pause(); } }); });
     ['pointerdown','pointerup','click','keydown','touchend'].forEach(function(ev){ document.addEventListener(ev,tryPlay,{passive:true,capture:true}); });
-    mf.src='https://w.soundcloud.com/player/?url='+encodeURIComponent(url())+opts;
+    mf.src='https://w.soundcloud.com/player/?url='+encodeURIComponent(saved?saved.u:url())+(userPaused?opts.replace('auto_play=true','auto_play=false'):opts);
     document.body.classList.add('hasmp');
     var sa=document.createElement('script'); sa.src='https://w.soundcloud.com/player/api.js'; sa.onload=bind; document.head.appendChild(sa);
-    mp.querySelector('.mps').addEventListener('click',function(){ userPaused=false; mpOn=false; mp.classList.remove('on'); setT('Carregando set…'); prog=0; waveUrl=''; wave=null; draw();
-      if(wg&&mpReady){ wg.load(url(),{auto_play:true,color:'#ff5a2e',inverse:true,show_user:true,show_comments:false,show_reposts:false,show_teaser:false,hide_related:true,visual:false,callback:function(){ title(); wg.play(); }}); }
-      else { mf.src='https://w.soundcloud.com/player/?url='+encodeURIComponent(url())+opts; } });
-    mp.querySelector('.mpx').addEventListener('click',function(){ closed=true; mf.src='about:blank'; mp.remove(); document.body.classList.remove('hasmp'); });
+    mp.querySelector('.mps').addEventListener('click',function(){ if(!(wg&&mpReady)) return; resumeT=0; auto=true; userPaused=false; mpOn=false; mp.classList.remove('on'); setT('Carregando set…'); prog=0; waveUrl=''; wave=null; draw();
+      wg.load(PL,{auto_play:true,color:'#ff5a2e',inverse:true,show_user:true,show_comments:false,show_reposts:false,show_teaser:false,hide_related:true,visual:false,callback:function(){ wg.getSounds(function(l){ l=l||[]; var n=0, g=0; if(l.length>1){ do{ n=Math.floor(Math.random()*l.length); g++; }while(g<60&&l[n]&&l[n].permalink_url&&nu(l[n].permalink_url)===nu(curU)); }
+        wg.skip(n); setTimeout(function(){ title(); userPaused=false; wg.play(); setTimeout(function(){ auto=false; },2500); },900); }); }}); });
+    mp.querySelector('.mpx').addEventListener('click',function(){ closed=true; try{ localStorage.removeItem(KEY); }catch(_){} mf.src='about:blank'; mp.remove(); document.body.classList.remove('hasmp'); });
   }
   // carrossel de fotos: ordem escolhida pelo Totsik, girando sozinho como o letreiro
   var gt=document.querySelector('.gtrack');
@@ -288,9 +295,9 @@
           var me=box;
           // só aparece depois de tocar ~2,5s: some o título e o ícone de pause do YouTube
           pl=new YT.Player(el,{host:'https://www.youtube-nocookie.com',videoId:a.dataset.yt,
-            playerVars:{autoplay:1,mute:1,controls:0,disablekb:1,fs:0,modestbranding:1,rel:0,iv_load_policy:3,playsinline:1,start:mid},
-            events:{onReady:function(e){e.target.mute();e.target.playVideo();},
-              onStateChange:function(e){ if(e.data!==1) return; var p=e.target;
+            playerVars:{autoplay:1,mute:1,controls:0,disablekb:1,fs:0,modestbranding:1,rel:0,iv_load_policy:3,playsinline:1,cc_load_policy:0,start:mid},
+            events:{onReady:function(e){e.target.mute();noCC(e.target);e.target.playVideo();},
+              onStateChange:function(e){ if(e.data!==1) return; var p=e.target; noCC(p);
                 (function poll(){ if(box!==me) return; var t=0; try{t=p.getCurrentTime()||0;}catch(_){}
                   if(t>=mid+2.5){ me.classList.add('on'); } else { setTimeout(poll,150); } })(); }}});
         },250);
@@ -315,13 +322,15 @@
   var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // (antes pulava os vídeos com economia de dados ligada; agora tenta sempre, como no PC)
   if(reduce||!hero) return;
-  var pv={autoplay:0,mute:1,controls:0,disablekb:1,fs:0,modestbranding:1,rel:0,iv_load_policy:3,playsinline:1};
+  var pv={autoplay:0,mute:1,controls:0,disablekb:1,fs:0,modestbranding:1,rel:0,iv_load_policy:3,playsinline:1,cc_load_policy:0};
+  // legendas sempre desligadas nas prévias (o YouTube pode ligar pela preferência de quem assiste)
+  function noCC(p){ try{ p.setOption('captions','track',{}); p.unloadModule('captions'); p.unloadModule('cc'); }catch(_){} }
   function mk(k,clip,auto){
     var v={};for(var p in pv){v[p]=pv[p];} v.autoplay=auto?1:0; v.start=clip[1];
     return new YT.Player('hp'+k,{host:'https://www.youtube-nocookie.com',videoId:clip[0],playerVars:v,
       events:{
-        onReady:function(e){e.target.mute(); if(auto){e.target.playVideo();}},
-        onStateChange:function(e){onState(k,e.data);},
+        onReady:function(e){e.target.mute(); noCC(e.target); if(auto){e.target.playVideo();}},
+        onStateChange:function(e){ if(e.data===1){ noCC(e.target); } onState(k,e.data);},
         onError:function(){ if(k!==front&&pending){ i=(i+1)%clips.length; ps[k].loadVideoById({videoId:clips[i][0],startSeconds:clips[i][1]}); } }
       }});
   }

@@ -187,10 +187,12 @@
     rows.forEach(function(r,k){ var ok=q?fold(r.getAttribute('data-q')).indexOf(q)>-1:k<LIM; r.hidden=!ok; if(ok){shown++;} });
     snone.hidden=shown>0; slead.hidden=!!q; }); }
 
-  // mini-player: um set aleatório da playlist do Sala Club
+  // mini-player: continua o set que vinha tocando nas outras páginas; se não houver, um set aleatório do Sala Club
   var mp=document.getElementById('mplayer');
   if(mp){
-    var PL='https://soundcloud.com/totsik/sets/sala-club', mf=mp.querySelector('iframe'), wg=null, mpReady=false, mpOn=false, userPaused=false, closed=false, count=0, lastIx=-1;
+    var KEY='salaRadio', saved=null; try{ saved=JSON.parse(localStorage.getItem(KEY)||'null'); }catch(_){} if(saved&&(!saved.u||Date.now()-saved.ts>6*36e5)){ saved=null; }
+    var PL='https://soundcloud.com/totsik/sets/sala-club', FIRST=saved?saved.u:'', inPL=!FIRST, pend=true, resumeT=saved?saved.t:0, curU='', curT=0, lastSave=0, auto=false, mf=mp.querySelector('iframe'), wg=null, mpReady=false, mpOn=false, userPaused=false, closed=false, count=0, lastIx=-1;
+    if(saved&&saved.p===false){ userPaused=true; }
     var mpt=mp.querySelector('.mpt'), mpc=mp.querySelector('.mpc'), mpwl=mp.querySelector('.mpwl'), wave=null, waveUrl='', prog=0;
     // carrossel vertical: PC alterna "Rádio Sala Club" ↔ nome do set; celular alterna onda ↔ "Rádio Sala Club"
     // no PC a caixa tem a largura do maior texto (o play não se mexe) e o menor fica centralizado
@@ -200,7 +202,7 @@
     var setT=function(t){ mpt.textContent=t; if(vrt){ vrt.textContent=t; } fit(); };
     setInterval(function(){ if(!document.hidden){ mp.classList.toggle('alt'); } },4000);
     window.addEventListener('resize',fit); fit();
-    var rnd=function(){ var n; if(count<2) return Math.floor(Math.random()*28); do{ n=Math.floor(Math.random()*count); }while(n===lastIx); return n; };
+    var sounds=[], rnd=function(){ var n, g=0; if(count<2) return Math.floor(Math.random()*28); do{ n=Math.floor(Math.random()*count); g++; }while(g<60&&(n===lastIx||(sounds[n]&&sounds[n].permalink_url&&nu(sounds[n].permalink_url)===nu(curU)))); return n; };
     var opts='&color=%23A4532F&auto_play=true&show_user=true&show_comments=false&show_reposts=false&show_teaser=false&hide_related=true&visual=false';
     var draw=function(){ if(!mpc||!mpc.clientWidth) return; var d=window.devicePixelRatio||1, w=mpc.clientWidth, h=mpc.clientHeight;
       if(mpc.width!==Math.round(w*d)){ mpc.width=Math.round(w*d); mpc.height=Math.round(h*d); }
@@ -215,23 +217,33 @@
     if(mpwl){ mpwl.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); if(!wg||!mpc) return;
       var r=mpc.getBoundingClientRect(), p=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
       wg.getDuration(function(d){ if(!d) return; wg.seekTo(Math.floor(p*d)); prog=p; draw(); wg.isPaused(function(z){ if(z){ userPaused=false; wg.play(); } }); }); }); }
-    var title=function(){ if(wg){ wg.getCurrentSound(function(snd){ if(!snd) return; if(snd.title){ setT(snd.title.replace(/^Sala Club\s*[|\-–]\s*/i,'')); } if(snd.permalink_url){ if(mpwl){ mpwl.href=snd.permalink_url; } if(mpsc){ mpsc.href=snd.permalink_url; } } loadWave(snd.waveform_url); }); } };
-    var pick=function(){ var n=rnd(); lastIx=n; if(wg&&mpReady){ wg.skip(n); setTimeout(title,900); } };
+    var title=function(){ if(wg){ wg.getCurrentSound(function(snd){ if(!snd) return; if(snd.title){ setT(snd.title.replace(/^Sala Club\s*[|\-–]\s*/i,'')); } if(snd.permalink_url){ curU=snd.permalink_url; if(mpwl){ mpwl.href=snd.permalink_url; } if(mpsc){ mpsc.href=snd.permalink_url; } } loadWave(snd.waveform_url); }); } };
+    var pick=function(){ var n=rnd(); lastIx=n; if(wg&&mpReady){ wg.skip(n); setTimeout(function(){ title(); if(auto||!userPaused){ userPaused=false; wg.play(); } setTimeout(function(){ auto=false; },2000); },900); } };
+    var reset=function(){ resumeT=0; auto=true; userPaused=false; mpOn=false; mp.classList.remove('on'); setT('Carregando set…'); prog=0; waveUrl=''; wave=null; draw(); };
+    // depois de carregar (o set que vinha tocando ou a playlist), começa a tocar
+    var pronto=function(){ if(!pend) return; pend=false; mpReady=true;
+      if(inPL){ wg.getSounds(function(s){ sounds=s||[]; count=sounds.length; pick(); title(); if(auto||!userPaused){ userPaused=false; wg.play(); setTimeout(function(){ auto=false; },2500); } }); } else { title(); if(auto||!userPaused){ userPaused=false; wg.play(); setTimeout(function(){ auto=false; },2500); } } };
+    var paraPlaylist=function(){ inPL=true; pend=true; reset(); wg.load(PL,{auto_play:true,color:'#A4532F',show_user:true,show_comments:false,show_reposts:false,show_teaser:false,hide_related:true,visual:false,callback:pronto}); };
+    // guarda set e posição para a próxima página continuar de onde parou
+    var nu=function(u){ return (u||'').split('?')[0].replace(/\/$/,'').toLowerCase(); };
+    var save=function(force){ if(!curU||closed) return; var now=Date.now(); if(!force&&now-lastSave<3000) return; lastSave=now; try{ localStorage.setItem(KEY,JSON.stringify({u:curU,t:curT,ts:now,p:!userPaused})); }catch(_){} };
+    window.addEventListener('pagehide',function(){ save(true); });
     var tryPlay=function(e){ if(e&&e.target&&e.target.closest&&e.target.closest('.mplayer')) return; if(closed||userPaused||mpOn) return; if(wg&&mpReady){ wg.play(); } };
     window.addEventListener('resize',draw); draw();
     var bind=function(){ if(!(window.SC&&SC.Widget)) return; wg=SC.Widget(mf);
-      wg.bind(SC.Widget.Events.READY,function(){ mpReady=true; wg.getSounds(function(s){ count=(s&&s.length)||0; pick(); title(); wg.play(); }); });
-      wg.bind(SC.Widget.Events.PLAY,function(){ mpOn=true; userPaused=false; mp.classList.add('on'); title(); });
-      wg.bind(SC.Widget.Events.PAUSE,function(){ mp.classList.remove('on'); if(mpOn){ userPaused=true; } });
-      wg.bind(SC.Widget.Events.FINISH,function(){ mp.classList.remove('on'); prog=0; pick(); });
-      wg.bind(SC.Widget.Events.PLAY_PROGRESS,function(e){ var p=e&&e.relativePosition; if(typeof p==='number'&&Math.abs(p-prog)>0.001){ prog=p; draw(); } }); };
+      wg.bind(SC.Widget.Events.READY,pronto);
+      wg.bind(SC.Widget.Events.PLAY,function(){ mpOn=true; userPaused=false; mp.classList.add('on'); title(); if(resumeT){ var t0=resumeT; resumeT=0; wg.seekTo(t0); } });
+      wg.bind(SC.Widget.Events.PAUSE,function(){ mp.classList.remove('on'); if(mpOn&&!auto){ userPaused=true; save(true); } });
+      wg.bind(SC.Widget.Events.FINISH,function(){ mp.classList.remove('on'); prog=0; if(inPL){ pick(); } else { paraPlaylist(); } });
+      wg.bind(SC.Widget.Events.PLAY_PROGRESS,function(e){ if(e&&typeof e.currentPosition==='number'){ curT=e.currentPosition; save(); } var p=e&&e.relativePosition; if(typeof p==='number'&&Math.abs(p-prog)>0.001){ prog=p; draw(); } }); };
     mp.querySelector('.mpp').addEventListener('click',function(){ if(!wg) return; wg.isPaused(function(p){ if(p){ userPaused=false; wg.play(); } else { wg.pause(); } }); });
     ['pointerdown','pointerup','click','keydown','touchend'].forEach(function(ev){ document.addEventListener(ev,tryPlay,{passive:true,capture:true}); });
-    mf.src='https://w.soundcloud.com/player/?url='+encodeURIComponent(PL)+opts;
+    mf.src='https://w.soundcloud.com/player/?url='+encodeURIComponent(FIRST||PL)+(userPaused?opts.replace('auto_play=true','auto_play=false'):opts);
     document.body.classList.add('hasmp'); setTimeout(setHH,50);
     var sa=document.createElement('script'); sa.src='https://w.soundcloud.com/player/api.js'; sa.onload=bind; document.head.appendChild(sa);
-    mp.querySelector('.mps').addEventListener('click',function(){ userPaused=false; mpOn=false; mp.classList.remove('on'); setT('Carregando set…'); prog=0; waveUrl=''; wave=null; draw(); pick(); if(wg){ wg.play(); } });
-    mp.querySelector('.mpx').addEventListener('click',function(){ closed=true; mf.src='about:blank'; mp.remove(); document.body.classList.remove('hasmp'); });
+    // ↻: na página do Sala, sempre um set aleatório do Sala
+    mp.querySelector('.mps').addEventListener('click',function(){ if(!wg||!mpReady) return; if(inPL){ reset(); pick(); wg.play(); } else { paraPlaylist(); } });
+    mp.querySelector('.mpx').addEventListener('click',function(){ closed=true; try{ localStorage.removeItem(KEY); }catch(_){} mf.src='about:blank'; mp.remove(); document.body.classList.remove('hasmp'); });
   }
 
   // hero: prévias curtas dos sets, do mais novo ao mais antigo; dois players, o próximo corte entra já tocando
@@ -241,11 +253,13 @@
   // ordem nova das prévias a cada visita
   for(var si=clips.length-1;si>0;si--){ var sj=Math.floor(Math.random()*(si+1)), st=clips[si]; clips[si]=clips[sj]; clips[sj]=st; }
   var hero=document.querySelector('.shero'), slots=[].slice.call(document.querySelectorAll('.vslot')), vcap=document.querySelector('.vcap');
-  var pv={autoplay:0,mute:1,controls:0,disablekb:1,fs:0,modestbranding:1,rel:0,iv_load_policy:3,playsinline:1};
+  var pv={autoplay:0,mute:1,controls:0,disablekb:1,fs:0,modestbranding:1,rel:0,iv_load_policy:3,playsinline:1,cc_load_policy:0};
+  // legendas sempre desligadas nas prévias (o YouTube pode ligar pela preferência de quem assiste)
+  function noCC(p){ try{ p.setOption('captions','track',{}); p.unloadModule('captions'); p.unloadModule('cc'); }catch(_){} }
   function mk(k,clip,auto){ var v={}; for(var p in pv){v[p]=pv[p];} v.autoplay=auto?1:0; v.start=clip[1];
     return new YT.Player('hp'+k,{host:'https://www.youtube-nocookie.com',videoId:clip[0],playerVars:v,events:{
-      onReady:function(e){e.target.mute(); if(auto){e.target.playVideo();}},
-      onStateChange:function(e){onState(k,e.data);},
+      onReady:function(e){e.target.mute(); noCC(e.target); if(auto){e.target.playVideo();}},
+      onStateChange:function(e){ if(e.data===1){ noCC(e.target); } onState(k,e.data);},
       onError:function(){ if(k!==front&&pending){ ci=(ci+1)%clips.length; ps[k].loadVideoById({videoId:clips[ci][0],startSeconds:clips[ci][1]}); } } }}); }
   var ADV=1.6, heroStarted=false, waiting=[false,false];
   function whenAdvanced(k,from,cb){ if(waiting[k]) return; waiting[k]=true; var tries=0;
