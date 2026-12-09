@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#2A1709">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Jost:wght@300;400;500&family=Special+Elite&display=swap">
-<link rel="stylesheet" href="assets/sala.css?v=37">
+<link rel="stylesheet" href="assets/sala.css?v=38">
 <link rel="stylesheet" href="assets/dossie.css?v=12">
 </head>
 <body class="sala dossie host">
@@ -141,11 +141,15 @@
     window.addEventListener('resize',draw); draw();
     var bind=function(){ if(!(window.SC&&SC.Widget)) return; wg=SC.Widget(mf);
       wg.bind(SC.Widget.Events.READY,pronto);
-      wg.bind(SC.Widget.Events.PLAY,function(){ mpOn=true; userPaused=false; mp.classList.add('on'); title(); if(resumeT){ var t0=resumeT; resumeT=0; wg.seekTo(t0); } });
+      wg.bind(SC.Widget.Events.PLAY,function(){ mpOn=true; userPaused=false; clearTimeout(tapT); mp.classList.remove('tap'); mp.classList.add('on'); title(); if(resumeT){ var t0=resumeT; resumeT=0; wg.seekTo(t0); } });
       wg.bind(SC.Widget.Events.PAUSE,function(){ mp.classList.remove('on'); if(mpOn&&!auto){ userPaused=true; save(true); } });
       wg.bind(SC.Widget.Events.FINISH,function(){ mp.classList.remove('on'); prog=0; if(inPL){ pick(); } else { paraPlaylist(); } });
       wg.bind(SC.Widget.Events.PLAY_PROGRESS,function(e){ if(e&&typeof e.currentPosition==='number'){ curT=e.currentPosition; save(); } var p=e&&e.relativePosition; if(typeof p==='number'&&Math.abs(p-prog)>0.001){ prog=p; draw(); } }); };
-    mp.querySelector('.mpp').addEventListener('click',function(){ if(!wg) return; wg.isPaused(function(p){ if(p){ userPaused=false; wg.play(); } else { wg.pause(); } }); });
+    // alguns navegadores (Samsung Internet, Instagram…) só tocam com um toque dentro do player do SoundCloud:
+    // se o ▶ não conseguir tocar em 1,5s, o player do SoundCloud aparece por cima da barra para tocar ali
+    var tapT=null;
+    mp.querySelector('.mpp').addEventListener('click',function(){ if(!wg) return; if(mp.classList.contains('tap')){ mp.classList.remove('tap'); return; }
+      wg.isPaused(function(p){ if(p){ userPaused=false; wg.play(); clearTimeout(tapT); tapT=setTimeout(function(){ wg.isPaused(function(z){ if(z){ mp.classList.add('tap'); } }); },1500); } else { wg.pause(); } }); });
     ['pointerdown','pointerup','click','keydown','touchend'].forEach(function(ev){ document.addEventListener(ev,tryPlay,{passive:true,capture:true}); });
     mf.src='https://w.soundcloud.com/player/?url='+encodeURIComponent(FIRST||PL)+(userPaused?opts.replace('auto_play=true','auto_play=false'):opts);
     document.body.classList.add('hasmp');

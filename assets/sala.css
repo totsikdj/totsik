@@ -383,3 +383,6 @@ body.hasmp .mplayer{transform:none}
 @media (hover:hover){.mpsc:hover{opacity:1;color:var(--terra2)}}
 @media (max-width:899px){.mpsc{flex-direction:column;gap:1px;font-size:7.5px;letter-spacing:.1em}.mpsc svg{width:18px;height:18px}}
 @media (max-width:359px){.mpsc span{display:none}}
+
+/* se o ▶ não tocar, mostra o player do SoundCloud para tocar ali */
+.mplayer.tap .mpf{position:absolute;left:50%;top:auto;bottom:calc(100% + 10px);transform:translateX(-50%);width:min(340px,calc(100vw - 24px));height:auto;opacity:1;pointer-events:auto;z-index:2;padding:30px 10px 10px;border-radius:12px;background:#111;box-shadow:0 12px 40px rgba(0,0,0,.55)}.mplayer.tap .mpf::before{content:'toque no play do SoundCloud';position:absolute;top:10px;left:0;right:0;text-align:center;font:700 10.5px/1 Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#fff}.mplayer.tap .mpf iframe{width:100%;height:166px;display:block}
