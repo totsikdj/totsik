@@ -194,7 +194,7 @@ body.hasmp .shero{min-height:clamp(480px,calc(100svh - var(--hh,64px) - var(--mp
 .gig h3{font-size:clamp(32px,3.2vw,44px);line-height:1}
 .gig h3 em{display:block;font-size:.5em;margin-top:6px}
 .gig .rule{height:1px;background:var(--fio);opacity:.6;margin:14px 0 12px}
-.meta{display:grid;grid-template-columns:repeat(4,auto);gap:20px clamp(24px,3vw,44px);margin:0}
+.meta{display:grid;grid-template-columns:repeat(2,auto);gap:20px clamp(24px,3vw,44px);margin:0}
 .meta div{min-width:0}
 .meta dd{margin:8px 0 0;font-weight:300;font-size:19px;white-space:nowrap}
 .mlink{color:var(--terra);border-bottom:1px solid currentColor}
@@ -250,7 +250,7 @@ body.hasmp .mplayer{transform:none}
 
 /* ---------- tablet ---------- */
 @media (max-width:1100px){
-  .meta{grid-template-columns:repeat(4,auto)}
+  .meta{grid-template-columns:repeat(2,auto)}
   .route{grid-template-columns:repeat(3,1fr);row-gap:34px}
 }
 
