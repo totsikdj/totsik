@@ -19,7 +19,7 @@
 <meta name="twitter:title" content="Totsik — DJ · São Paulo">
 <meta name="twitter:description" content="Totsik (Ayrton Siqueira): DJ de Afro House, Organic House, Indie Dance e Brasilidades em São Paulo.">
 <meta name="twitter:image" content="https://totsik-seven.vercel.app/assets/og-image.jpg">
-<link rel="stylesheet" href="assets/style.css?v=home58">
+<link rel="stylesheet" href="assets/style.css?v=home59">
 <script src="assets/rails.js?v=334a7b03" defer></script>
 </head>
 <body>
@@ -220,7 +220,7 @@
     return ls.filter(function(l){ return l.length; }).sort(function(x,y){ return x[0]-y[0]; });
   }
   function fixLines(){ cps.forEach(function(p){
-    p.innerHTML=p.dataset.orig;
+    p.innerHTML=p.dataset.orig; p.style.width='';
     var its=[].slice.call(p.querySelectorAll('.it'));
     var sp=document.createElement('span'); sp.style.whiteSpace='pre'; sp.textContent=' · '; p.appendChild(sp);
     var sep=sp.getBoundingClientRect().width, W=p.getBoundingClientRect().width-1;
@@ -229,7 +229,11 @@
     var groups=null;
     if(p.dataset.l){ var k=0; groups=p.dataset.l.split(',').map(function(c){ var g=[]; for(var x=0;x<+c;x++){ g.push(k++); } return g; });
       if(k!==its.length||groups.some(function(g){ var w=(g.length-1)*sep; g.forEach(function(i){ w+=ws[i]; }); return w>W+0.5; })){ groups=null; } }
-    var lines=(groups||packLines(ws,sep,W)).map(function(l){ return l.map(function(i){ return its[i].innerHTML; }); });
+    var gs=groups||packLines(ws,sep,W);
+    // o bloco de texto fica da largura da linha mais longa: as outras se esticam só até ela (menos espaço entre as palavras)
+    var maxW=0; gs.forEach(function(g){ var w=(g.length-1)*sep; g.forEach(function(i){ w+=ws[i]; }); if(w>maxW){ maxW=w; } });
+    p.style.width=Math.min(W+1,Math.ceil(maxW)+1)+'px';
+    var lines=gs.map(function(l){ return l.map(function(i){ return its[i].innerHTML; }); });
     p.innerHTML=lines.map(function(l){ return '<span class="ln'+(l.length<2?' last':'')+'"><span class="it">'+l.join('</span> · <span class="it">')+'</span></span>'; }).join('');
   }); }
   fixLines(); var flT, flW=innerWidth; window.addEventListener('resize',function(){ if(innerWidth===flW){ return; } flW=innerWidth; clearTimeout(flT); flT=setTimeout(fixLines,120); }); if(document.fonts){ document.fonts.ready.then(fixLines); }

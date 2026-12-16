@@ -472,13 +472,13 @@ header .bar{padding:10px var(--pad);flex-wrap:nowrap;gap:10px;position:relative}
 
 .gigs{list-style:none;border-top:1px solid var(--ln)}
 .gig{display:grid;grid-template-columns:auto 1fr;gap:2px 18px;align-items:baseline;padding:16px 4px;border-bottom:1px solid var(--ln);transition:.2s}
-.gd{grid-row:span 2;font-family:Archivo;font-weight:700;font-size:clamp(24px,6vw,40px);color:var(--ac);letter-spacing:-.01em;min-width:3.2ch}
+.gd{grid-row:span 2;align-self:center;line-height:1;font-family:Archivo;font-weight:700;font-size:clamp(24px,6vw,40px);color:var(--ac);letter-spacing:-.01em;min-width:2.75em;font-variant-numeric:tabular-nums}
 .ge{font-family:Archivo;font-weight:700;font-size:clamp(16px,4vw,20px)}
 .gp{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
 .gig.tba .ge{color:var(--mut)}
 .gig.past{opacity:.35}
 .gig.past .gd,.gig.past .ge,.gig.past .gp{text-decoration:line-through;text-decoration-thickness:2px}
-@media (min-width:760px){.gig{grid-template-columns:minmax(120px,max-content) 1fr auto;padding:20px 6px}.gd{grid-row:auto}.gp{text-align:right}}
+@media (min-width:760px){.gig{grid-template-columns:minmax(120px,max-content) 1fr auto;padding:20px 6px}.gd{grid-row:auto;align-self:baseline;line-height:inherit;min-width:0}.gp{text-align:right}}
 @media (hover:hover){.gig:not(.past):hover{background:var(--pan)}}
 
 .strip.contact h2{font-size:clamp(24px,5.6vw,40px)}
