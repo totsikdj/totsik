@@ -655,6 +655,7 @@ body.hasmp .wafab{bottom:calc(104px + env(safe-area-inset-bottom))}
 /* conquistas: cada linha justificada, sem ponto no começo */
 #conquistas .box .ln{display:block;text-align:justify;text-align-last:justify}
 #conquistas .box .ln.last{text-align-last:auto}
+#conquistas .box .it{display:inline-block}
 
 /* ============ ajustes 8: só celular/tablet (PC não muda) ============ */
 .pkm{display:none}
