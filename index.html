@@ -220,19 +220,23 @@
     return ls.filter(function(l){ return l.length; }).sort(function(x,y){ return x[0]-y[0]; });
   }
   function fixLines(){ cps.forEach(function(p){
-    p.innerHTML=p.dataset.orig; p.style.width='';
+    p.innerHTML=p.dataset.orig; p.style.width=''; p.style.marginInline='';
+    var h3r=p.parentElement.querySelector('h3'); if(h3r){ h3r.style.width=''; h3r.style.marginInline=''; }
     var its=[].slice.call(p.querySelectorAll('.it'));
     var sp=document.createElement('span'); sp.style.whiteSpace='pre'; sp.textContent=' · '; p.appendChild(sp);
-    var sep=sp.getBoundingClientRect().width, W=p.getBoundingClientRect().width-1;
-    var ws=its.map(function(s){ return s.getBoundingClientRect().width; });
+    var W=p.getBoundingClientRect().width-1;
+    function measure(){ return { sep:sp.getBoundingClientRect().width, ws:its.map(function(s){ return s.getBoundingClientRect().width; }) }; }
+    function lineW(g,m){ var w=(g.length-1)*m.sep; g.forEach(function(i){ w+=m.ws[i]; }); return w; }
+    var m=measure();
     // linhas escolhidas pelo Totsik (data-l = itens por linha); se alguma não couber nesta largura, redistribui
-    var groups=null;
-    if(p.dataset.l){ var k=0; groups=p.dataset.l.split(',').map(function(c){ var g=[]; for(var x=0;x<+c;x++){ g.push(k++); } return g; });
-      if(k!==its.length||groups.some(function(g){ var w=(g.length-1)*sep; g.forEach(function(i){ w+=ws[i]; }); return w>W+0.5; })){ groups=null; } }
-    var gs=groups||packLines(ws,sep,W);
-    // o bloco de texto fica da largura da linha mais longa: as outras se esticam só até ela (menos espaço entre as palavras)
-    var maxW=0; gs.forEach(function(g){ var w=(g.length-1)*sep; g.forEach(function(i){ w+=ws[i]; }); if(w>maxW){ maxW=w; } });
-    p.style.width=Math.min(W+1,Math.ceil(maxW)+1)+'px';
+    var gs=null;
+    if(p.dataset.l){ var k=0; gs=p.dataset.l.split(',').map(function(c){ var g=[]; for(var x=0;x<+c;x++){ g.push(k++); } return g; });
+      if(k!==its.length||gs.some(function(g){ return lineW(g,m)>W+0.5; })){ gs=null; } }
+    gs=gs||packLines(m.ws,m.sep,W);
+    // o bloco de texto fica da largura da linha mais longa (pouco espaço entre as palavras) e centralizado no card
+    var tw=0; gs.forEach(function(g){ var w=lineW(g,m); if(w>tw){ tw=w; } });
+    p.style.width=Math.min(W+1,Math.ceil(tw)+1)+'px'; p.style.marginInline='auto';
+    var h3=p.parentElement.querySelector('h3'); if(h3){ h3.style.width=p.style.width; h3.style.marginInline='auto'; }
     var lines=gs.map(function(l){ return l.map(function(i){ return its[i].innerHTML; }); });
     p.innerHTML=lines.map(function(l){ return '<span class="ln'+(l.length<2?' last':'')+'"><span class="it">'+l.join('</span> · <span class="it">')+'</span></span>'; }).join('');
   }); }
