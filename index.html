@@ -219,27 +219,39 @@
     var ls=[]; for(var k=0;k<best.L;k++){ ls.push([]); } best.a.forEach(function(x,i){ ls[x].push(i); });
     return ls.filter(function(l){ return l.length; }).sort(function(x,y){ return x[0]-y[0]; });
   }
-  function fixLines(){ cps.forEach(function(p){
-    p.innerHTML=p.dataset.orig; p.style.width=''; p.style.marginInline='';
-    var h3r=p.parentElement.querySelector('h3'); if(h3r){ h3r.style.width=''; h3r.style.marginInline=''; }
+  // monta as linhas de um card: as do Totsik (data-l = itens por linha) se couberem, senão redistribui
+  function planLines(p){
+    p.innerHTML=p.dataset.orig;
     var its=[].slice.call(p.querySelectorAll('.it'));
     var sp=document.createElement('span'); sp.style.whiteSpace='pre'; sp.textContent=' · '; p.appendChild(sp);
-    var W=p.getBoundingClientRect().width-1;
-    function measure(){ return { sep:sp.getBoundingClientRect().width, ws:its.map(function(s){ return s.getBoundingClientRect().width; }) }; }
-    function lineW(g,m){ var w=(g.length-1)*m.sep; g.forEach(function(i){ w+=m.ws[i]; }); return w; }
-    var m=measure();
-    // linhas escolhidas pelo Totsik (data-l = itens por linha); se alguma não couber nesta largura, redistribui
+    var W=p.getBoundingClientRect().width-1, sep=sp.getBoundingClientRect().width;
+    var ws=its.map(function(s){ return s.getBoundingClientRect().width; });
+    function lineW(g){ var w=(g.length-1)*sep; g.forEach(function(i){ w+=ws[i]; }); return w; }
     var gs=null;
     if(p.dataset.l){ var k=0; gs=p.dataset.l.split(',').map(function(c){ var g=[]; for(var x=0;x<+c;x++){ g.push(k++); } return g; });
-      if(k!==its.length||gs.some(function(g){ return lineW(g,m)>W+0.5; })){ gs=null; } }
-    gs=gs||packLines(m.ws,m.sep,W);
-    // o bloco de texto fica da largura da linha mais longa (pouco espaço entre as palavras) e centralizado no card
-    var tw=0; gs.forEach(function(g){ var w=lineW(g,m); if(w>tw){ tw=w; } });
-    p.style.width=Math.min(W+1,Math.ceil(tw)+1)+'px'; p.style.marginInline='auto';
-    var h3=p.parentElement.querySelector('h3'); if(h3){ h3.style.width=p.style.width; h3.style.marginInline='auto'; }
-    var lines=gs.map(function(l){ return l.map(function(i){ return its[i].innerHTML; }); });
-    p.innerHTML=lines.map(function(l){ return '<span class="ln'+(l.length<2?' last':'')+'"><span class="it">'+l.join('</span> · <span class="it">')+'</span></span>'; }).join('');
-  }); }
+      if(k!==its.length||gs.some(function(g){ return lineW(g)>W+0.5; })){ gs=null; } }
+    gs=gs||packLines(ws,sep,W);
+    var tw=0; gs.forEach(function(g){ var w=lineW(g); if(w>tw){ tw=w; } });
+    return { p:p, its:its, gs:gs, tw:tw };
+  }
+  function drawLines(L){
+    L.p.innerHTML=L.gs.map(function(g){ var l=g.map(function(i){ return L.its[i].innerHTML; });
+      return '<span class="ln'+(l.length<2?' last':'')+'"><span class="it">'+l.join('</span> · <span class="it">')+'</span></span>'; }).join('');
+  }
+  // texto sempre ocupando o card inteiro; no celular os cards encolhem até a linha mais longa de todos (a de Cidades) caber justa
+  function fixLines(){
+    var boxes=cps.map(function(p){ return p.parentElement; });
+    boxes.forEach(function(b){ b.style.flexBasis=''; b.style.maxWidth=''; });
+    var plans=cps.map(planLines);
+    if(window.matchMedia('(max-width:759px)').matches){
+      var tw=0; plans.forEach(function(L){ if(L.tw>tw){ tw=L.tw; } });
+      var b0=boxes[0], extra=b0.getBoundingClientRect().width-cps[0].getBoundingClientRect().width;
+      var bw=Math.ceil(tw+extra)+2;
+      boxes.forEach(function(b){ b.style.flexBasis=bw+'px'; b.style.maxWidth=bw+'px'; });
+      plans=cps.map(planLines);
+    }
+    plans.forEach(drawLines);
+  }
   fixLines(); var flT, flW=innerWidth; window.addEventListener('resize',function(){ if(innerWidth===flW){ return; } flW=innerWidth; clearTimeout(flT); flT=setTimeout(fixLines,120); }); if(document.fonts){ document.fonts.ready.then(fixLines); }
   // no celular, Spotify vira carrossel como YouTube e SoundCloud (no PC fica a grade de 6)
   if(window.matchMedia('(max-width:979px)').matches){ var spl=document.querySelector('.pls6'); if(spl){ spl.classList.add('rail'); } }
