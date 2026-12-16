@@ -103,7 +103,7 @@ body.hasmp .shero{min-height:clamp(480px,calc(100svh - var(--hh,64px) - var(--mp
 .mq figcaption{text-align:center;margin-top:6px}
 .mq figcaption b{display:block;font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.1;margin-top:6px;text-transform:lowercase}
 .mq figcaption small{display:block;font-size:14px;color:var(--sub)}
-.route{list-style:none;margin:clamp(28px,3.5vw,44px) 0 0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--fio);position:relative}
+.route{list-style:none;margin:clamp(28px,3.5vw,44px) 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--fio);position:relative}
 .route::after{content:"";position:absolute;top:-1px;left:100%;width:clamp(48px,6vw,96px);height:1px;background:repeating-linear-gradient(90deg,var(--fio) 0 3px,transparent 3px 7px);-webkit-mask-image:linear-gradient(90deg,#000,transparent);mask-image:linear-gradient(90deg,#000,transparent)}
 .route li{position:relative;padding:22px 16px 0 0;cursor:pointer}
 .route li::before{content:"";position:absolute;top:-5px;left:0;width:9px;height:9px;border-radius:50%;background:var(--fio);transition:transform .3s,background .3s}
@@ -386,3 +386,4 @@ body.hasmp .mplayer{transform:none}
 
 /* se o ▶ não tocar, mostra o player do SoundCloud para tocar ali */
 .mplayer.tap .mpf{position:absolute;left:50%;top:auto;bottom:calc(100% + 10px);transform:translateX(-50%);width:min(340px,calc(100vw - 24px));height:auto;opacity:1;pointer-events:auto;z-index:2;padding:30px 10px 10px;border-radius:12px;background:#111;box-shadow:0 12px 40px rgba(0,0,0,.55)}.mplayer.tap .mpf::before{content:'toque no play do SoundCloud';position:absolute;top:10px;left:0;right:0;text-align:center;font:700 10.5px/1 Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#fff}.mplayer.tap .mpf iframe{width:100%;height:166px;display:block}
+.gnote{margin:18px 0 0;font-weight:300;font-size:16px;color:var(--sub)}
